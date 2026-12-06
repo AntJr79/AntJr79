@@ -1,0 +1,23 @@
+{
+  "versao": "09_audiograma",
+  "modelo": "audiograma",
+  "variante": "retrato_topo",
+  "narrativa": "abertura_central",
+  "modo": "montagens_diferentes",
+  "titulo": "Igreja paga IPTU?",
+  "trechos": [
+    {
+      "frases": [
+        "F01"
+      ]
+    },
+    {
+      "frases": [
+        "F03"
+      ]
+    },
+    {
+      "frases": "F14-F15"
+    }
+  ]
+}

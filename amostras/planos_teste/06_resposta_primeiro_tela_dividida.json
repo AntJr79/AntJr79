@@ -1,0 +1,53 @@
+{
+  "versao": "06_resposta_primeiro_tela_dividida",
+  "modelo": "tela_dividida",
+  "variante": "rosto_baixo",
+  "narrativa": "resposta_primeiro",
+  "modo": "montagens_diferentes",
+  "nota_editorial": "Combinação narrativa 'resposta primeiro' + apresentação 'tela dividida' com rosto embaixo.",
+  "trechos": [
+    {
+      "frases": "F14-F15",
+      "papel": "resposta (conclusão + condição)"
+    },
+    {
+      "frases": [
+        "F01"
+      ],
+      "papel": "dúvida"
+    },
+    {
+      "frases": "F05-F09",
+      "papel": "explicação"
+    }
+  ],
+  "painel": {
+    "tipo": "checklist",
+    "titulo": "Não paga IPTU, com condições"
+  },
+  "elementos": [
+    {
+      "tipo": "item",
+      "frase": "F06",
+      "palavra": "impostos",
+      "texto": "Vale para impostos: IPTU, ITBI e IPVA"
+    },
+    {
+      "tipo": "item",
+      "frase": "F07",
+      "texto": "Não alcança taxas nem contribuições"
+    },
+    {
+      "tipo": "item",
+      "frase": "F08",
+      "palavra": "imóvel",
+      "texto": "Imóvel ligado às finalidades da igreja"
+    },
+    {
+      "tipo": "item",
+      "frase": "F09",
+      "palavra": "alugado",
+      "texto": "Imóvel alugado também não paga (EC 116, de 2022)"
+    }
+  ]
+}

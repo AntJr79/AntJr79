@@ -1,0 +1,65 @@
+{
+  "versao": "03_tela_dividida",
+  "modelo": "tela_dividida",
+  "variante": "rosto_cima",
+  "narrativa": "abertura_central",
+  "modo": "mesmo_trecho",
+  "grupo": "teste_catalogo",
+  "nota_editorial": "Mesmo trecho da 01. Checklist revelado no instante de cada condição; a negativa de F07 e os números de F09 foram preservados.",
+  "trechos": [
+    {
+      "frases": [
+        "F01"
+      ],
+      "papel": "pergunta central"
+    },
+    {
+      "frases": [
+        "F03"
+      ],
+      "papel": "resposta curta"
+    },
+    {
+      "frases": "F05-F09",
+      "papel": "condições e exceção (taxas e contribuições)"
+    },
+    {
+      "frases": "F14-F15",
+      "papel": "conclusão + condição (pedido na prefeitura)"
+    }
+  ],
+  "corte_pausas": {
+    "corte_pausas": true,
+    "limite_pausa": 0.55,
+    "respiro": 0.22
+  },
+  "elementos": [
+    {
+      "tipo": "item",
+      "frase": "F06",
+      "palavra": "impostos",
+      "texto": "Vale para impostos: IPTU, ITBI e IPVA"
+    },
+    {
+      "tipo": "item",
+      "frase": "F07",
+      "texto": "Não alcança taxas nem contribuições"
+    },
+    {
+      "tipo": "item",
+      "frase": "F08",
+      "palavra": "imóvel",
+      "texto": "Imóvel ligado às finalidades da igreja"
+    },
+    {
+      "tipo": "item",
+      "frase": "F09",
+      "palavra": "alugado",
+      "texto": "Imóvel alugado também não paga (EC 116, de 2022)"
+    }
+  ],
+  "painel": {
+    "tipo": "checklist",
+    "titulo": "Condições da imunidade"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "versao": "05_resposta_primeiro",
+  "modelo": "fala_direta",
+  "narrativa": "resposta_primeiro",
+  "modo": "montagens_diferentes",
+  "nota_editorial": "Abre com a conclusão que foi dita (F14) mantendo junto a condição (desde que...) e o complemento F15; depois a dúvida (F01) e as condições que sustentam a resposta.",
+  "letreiro_inicial": "O templo não paga IPTU — com condições",
+  "trechos": [
+    {
+      "frases": "F14-F15",
+      "papel": "resposta (conclusão + condição)"
+    },
+    {
+      "frases": [
+        "F01"
+      ],
+      "papel": "dúvida"
+    },
+    {
+      "frases": "F05-F09",
+      "papel": "explicação: condições e exceção"
+    }
+  ],
+  "elementos": [
+    {
+      "tipo": "zoom",
+      "frase": "F14",
+      "palavra": "desde que",
+      "ate_frase": "F14"
+    },
+    {
+      "tipo": "zoom",
+      "frase": "F07",
+      "palavra": "não alcança",
+      "duracao": 2.2
+    }
+  ]
+}

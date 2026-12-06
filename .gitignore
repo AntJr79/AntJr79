@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+saida/
+entrada/*
+!entrada/LEIA-ME.txt
+apoio/*
+!apoio/LEIA-ME.txt
+ferramentas/ffmpeg/
+*.tmp

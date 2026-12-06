@@ -1,0 +1,53 @@
+{
+  "versao": "12_lousa",
+  "modelo": "lousa",
+  "variante": "quadro_negro",
+  "narrativa": "cronologica",
+  "modo": "montagens_diferentes",
+  "titulo": "Igreja paga IPTU?",
+  "trechos": [
+    {
+      "frases": [
+        "F03"
+      ]
+    },
+    {
+      "frases": "F06-F08"
+    }
+  ],
+  "elementos": [
+    {
+      "tipo": "lousa_palavra",
+      "frase": "F03",
+      "palavra": "templo",
+      "texto": "Templo próprio"
+    },
+    {
+      "tipo": "lousa_caixa",
+      "frase": "F03",
+      "palavra": "não paga",
+      "texto": "Não paga IPTU",
+      "seta": true
+    },
+    {
+      "tipo": "lousa_palavra",
+      "frase": "F06",
+      "palavra": "impostos",
+      "texto": "Vale para impostos"
+    },
+    {
+      "tipo": "lousa_palavra",
+      "frase": "F07",
+      "palavra": "não alcança",
+      "texto": "Não alcança taxas nem contribuições",
+      "seta": true
+    },
+    {
+      "tipo": "lousa_caixa",
+      "frase": "F08",
+      "palavra": "imóvel",
+      "texto": "Imóvel ligado às finalidades"
+    }
+  ],
+  "nota_editorial": "Refação: menos texto por item (máx. 4 palavras), negativa preservada."
+}

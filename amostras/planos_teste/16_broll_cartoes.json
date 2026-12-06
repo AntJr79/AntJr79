@@ -1,0 +1,18 @@
+{
+  "versao": "16_broll_cartoes",
+  "modelo": "broll",
+  "variante": "cartoes",
+  "modo": "montagens_diferentes",
+  "frase_inicial": "O templo próprio não paga IPTU. Mas existem condições.",
+  "frases_tela": [
+    "Não alcança taxas nem contribuições"
+  ],
+  "cenas_sugeridas": [
+    "Fachada do templo, câmera parada (5–8 s, vertical).",
+    "Mãos sobre o estatuto e a ata da igreja, plano detalhe (5 s).",
+    "Balcão de protocolo da prefeitura ou carimbo em requerimento, sem rostos de terceiros (5 s).",
+    "Contrato de locação sendo folheado (5 s)."
+  ],
+  "texto_postagem": "Igreja paga IPTU?\n\nA resposta curta: o templo próprio não paga IPTU, por causa da imunidade tributária garantida pela Constituição de 1988 aos templos de qualquer culto.\n\nMas existem condições:\n1) A imunidade vale para impostos, como IPTU, ITBI e IPVA. Ela não alcança taxas, como a taxa de lixo, nem as contribuições.\n2) O imóvel precisa estar ligado às finalidades da igreja.\n3) Desde a Emenda Constitucional 116, de 2022, o imóvel alugado pela igreja também não paga IPTU, mesmo quando a igreja é só inquilina.\n\nNa prática: reúna o estatuto, a ata e o contrato de locação; faça o pedido de reconhecimento da imunidade na prefeitura; guarde o protocolo e acompanhe a resposta.\n\nNa maioria das prefeituras, é preciso pedir o reconhecimento.\n\nFicou alguma dúvida? Deixe nos comentários.",
+  "nota_editorial": "Alternativa identificada com cartões gráficos (só quando pedida)."
+}

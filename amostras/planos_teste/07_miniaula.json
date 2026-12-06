@@ -1,0 +1,53 @@
+{
+  "versao": "07_miniaula",
+  "modelo": "miniaula",
+  "narrativa": "cronologica",
+  "modo": "montagens_diferentes",
+  "nota_editorial": "Pergunta e resposta, depois os três passos práticos em cartões (mesma voz por baixo), e a conclusão com a condição.",
+  "trechos": [
+    {
+      "frases": [
+        "F01"
+      ]
+    },
+    {
+      "frases": [
+        "F03"
+      ]
+    },
+    {
+      "frases": "F10-F13",
+      "papel": "passos"
+    },
+    {
+      "frases": "F14-F15",
+      "papel": "conclusão + condição"
+    }
+  ],
+  "elementos": [
+    {
+      "tipo": "cartao",
+      "frase": "F10",
+      "texto": "Na prática: três passos",
+      "duracao": 2.0
+    },
+    {
+      "tipo": "etapa",
+      "frase": "F11",
+      "texto": "Reúna estatuto, ata e contrato de locação",
+      "duracao": 2.6
+    },
+    {
+      "tipo": "etapa",
+      "frase": "F12",
+      "texto": "Faça o pedido de reconhecimento na prefeitura",
+      "duracao": 2.6
+    },
+    {
+      "tipo": "etapa",
+      "frase": "F13",
+      "texto": "Guarde o protocolo e acompanhe a resposta",
+      "duracao": 2.6
+    }
+  ]
+}

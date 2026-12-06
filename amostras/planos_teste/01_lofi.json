@@ -1,0 +1,17 @@
+{
+  "versao": "01_lofi",
+  "modelo": "lofi",
+  "variante": "curto",
+  "narrativa": "abertura_central",
+  "modo": "mesmo_trecho",
+  "grupo": "teste_catalogo",
+  "nota_editorial": "Mesmo trecho das versões 02 e 03: pergunta, resposta curta, condições e conclusão com a condição indispensável. Corte de pausas fixo para comparar só a apresentação.",
+  "trechos": [
+    {"frases": ["F01"], "papel": "pergunta central"},
+    {"frases": ["F03"], "papel": "resposta curta"},
+    {"frases": "F05-F09", "papel": "condições e exceção (taxas e contribuições)"},
+    {"frases": "F14-F15", "papel": "conclusão + condição (pedido na prefeitura)"}
+  ],
+  "corte_pausas": {"corte_pausas": true, "limite_pausa": 0.55, "respiro": 0.22},
+  "elementos": []
+}

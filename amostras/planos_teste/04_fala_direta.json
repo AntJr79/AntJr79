@@ -1,0 +1,58 @@
+{
+  "versao": "04_fala_direta",
+  "modelo": "fala_direta",
+  "narrativa": "abertura_central",
+  "modo": "montagens_diferentes",
+  "nota_editorial": "Abre com a pergunta central e a resposta curta; aproximações nas duas negativas (não paga / não alcança); fecha com a conclusão e sua condição.",
+  "letreiro_inicial": "Igreja paga IPTU?",
+  "trechos": [
+    {
+      "frases": [
+        "F01"
+      ],
+      "papel": "pergunta central"
+    },
+    {
+      "frases": [
+        "F03"
+      ],
+      "papel": "resposta curta"
+    },
+    {
+      "frases": [
+        "F07"
+      ],
+      "papel": "exceção: taxas e contribuições"
+    },
+    {
+      "frases": [
+        "F09"
+      ],
+      "papel": "imóvel alugado (EC 116/2022)"
+    },
+    {
+      "frases": "F14-F15",
+      "papel": "conclusão + condição"
+    }
+  ],
+  "elementos": [
+    {
+      "tipo": "zoom",
+      "frase": "F03",
+      "palavra": "não paga",
+      "ate_frase": "F03"
+    },
+    {
+      "tipo": "zoom",
+      "frase": "F07",
+      "palavra": "não alcança",
+      "duracao": 2.2
+    },
+    {
+      "tipo": "zoom",
+      "frase": "F14",
+      "palavra": "desde que",
+      "ate_frase": "F14"
+    }
+  ]
+}

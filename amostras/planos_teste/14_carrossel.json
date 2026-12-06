@@ -1,0 +1,46 @@
+{
+  "versao": "14_carrossel",
+  "modelo": "carrossel",
+  "narrativa": "cronologica",
+  "modo": "montagens_diferentes",
+  "capa": {
+    "titulo": "Igreja paga IPTU?",
+    "subtitulo": "O que diz a imunidade tributária",
+    "foto_em": 8.0
+  },
+  "paginas": [
+    {
+      "titulo": "Resposta curta",
+      "frase": "F03",
+      "citacao": true
+    },
+    {
+      "titulo": "Vale para impostos",
+      "frase": "F06",
+      "citacao": true
+    },
+    {
+      "titulo": "Não alcança taxas",
+      "frase": "F07",
+      "citacao": true
+    },
+    {
+      "titulo": "Imóvel alugado",
+      "frase": "F09",
+      "citacao": true
+    },
+    {
+      "titulo": "Na prática",
+      "texto": "1. Reúna o estatuto, a ata e o contrato de locação.\n2. Faça o pedido de reconhecimento da imunidade na prefeitura.\n3. Guarde o protocolo e acompanhe a resposta."
+    },
+    {
+      "titulo": "Resumo",
+      "frases": [
+        "F14",
+        "F15"
+      ],
+      "citacao": true
+    }
+  ],
+  "fechamento": "Ficou alguma dúvida? Deixe nos comentários."
+}

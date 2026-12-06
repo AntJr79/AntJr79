@@ -1,0 +1,34 @@
+{
+  "versao": "10_linha_do_tempo_datas",
+  "modelo": "linha_do_tempo",
+  "variante": "fala_cima",
+  "narrativa": "cronologica",
+  "modo": "montagens_diferentes",
+  "nota_editorial": "Só as datas ditas na gravação (1988 e 2022). Cada marco aparece quando é mencionado.",
+  "trechos": [
+    {
+      "frases": "F03-F04"
+    },
+    {
+      "frases": [
+        "F09"
+      ]
+    }
+  ],
+  "elementos": [
+    {
+      "tipo": "marco",
+      "frase": "F04",
+      "palavra": "1988",
+      "data": "1988",
+      "texto": "Constituição: imunidade aos templos"
+    },
+    {
+      "tipo": "marco",
+      "frase": "F09",
+      "palavra": "2022",
+      "data": "2022",
+      "texto": "EC 116: imóvel alugado também não paga IPTU"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "versao": "11_linha_do_tempo_etapas",
+  "modelo": "linha_do_tempo",
+  "variante": "circulo",
+  "narrativa": "cronologica",
+  "modo": "montagens_diferentes",
+  "nota_editorial": "Sem datas na fala: os marcos usam os nomes das etapas.",
+  "trechos": [
+    {
+      "frases": "F10-F13"
+    }
+  ],
+  "elementos": [
+    {
+      "tipo": "marco",
+      "frase": "F11",
+      "texto": "Reúna estatuto, ata e contrato"
+    },
+    {
+      "tipo": "marco",
+      "frase": "F12",
+      "texto": "Pedido de reconhecimento na prefeitura"
+    },
+    {
+      "tipo": "marco",
+      "frase": "F13",
+      "texto": "Guarde o protocolo e acompanhe"
+    }
+  ]
+}

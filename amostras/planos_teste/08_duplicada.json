@@ -1,0 +1,25 @@
+{
+  "versao": "08_duplicada",
+  "modelo": "duplicada",
+  "variante": "aberto_cima",
+  "narrativa": "abertura_central",
+  "modo": "montagens_diferentes",
+  "nota_editorial": "Amostra curta: mesmo instante em plano aberto e close, uma única voz.",
+  "trechos": [
+    {
+      "frases": [
+        "F01"
+      ]
+    },
+    {
+      "frases": [
+        "F03"
+      ]
+    },
+    {
+      "frases": [
+        "F07"
+      ]
+    }
+  ]
+}

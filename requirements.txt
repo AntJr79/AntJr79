@@ -1,0 +1,5 @@
+# Editor de vídeos verticais — dependências Python (FFmpeg/ffprobe são instalados à parte)
+faster-whisper>=1.1,<2
+numpy>=1.24
+pillow>=10
+opencv-python-headless>=4.8,<5

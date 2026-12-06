@@ -1,0 +1,39 @@
+{
+  "versao": "02_caixinha",
+  "modelo": "caixinha",
+  "variante": null,
+  "narrativa": "abertura_central",
+  "modo": "mesmo_trecho",
+  "grupo": "teste_catalogo",
+  "nota_editorial": "Mesmo trecho da 01. Pergunta escrita pela edição (rótulo 'pergunta editorial'), respondida pela fala em F03 e F14.",
+  "trechos": [
+    {
+      "frases": [
+        "F01"
+      ],
+      "papel": "pergunta central"
+    },
+    {
+      "frases": [
+        "F03"
+      ],
+      "papel": "resposta curta"
+    },
+    {
+      "frases": "F05-F09",
+      "papel": "condições e exceção (taxas e contribuições)"
+    },
+    {
+      "frases": "F14-F15",
+      "papel": "conclusão + condição (pedido na prefeitura)"
+    }
+  ],
+  "corte_pausas": {
+    "corte_pausas": true,
+    "limite_pausa": 0.55,
+    "respiro": 0.22
+  },
+  "elementos": [],
+  "pergunta": "O templo da igreja paga IPTU?",
+  "origem_pergunta": "editorial"
+}

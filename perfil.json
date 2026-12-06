@@ -1,0 +1,10 @@
+{
+  "_leia": "Identidade visual do editor. Troque cores (hex), fontes (arquivos em fontes/ ou do Windows) e a marca. Nenhum perfil existia: estes são valores iniciais neutros.",
+  "marca": {"nome": "", "arroba": "", "fechamento": "Salve este vídeo e compartilhe com quem precisa."},
+  "cores": {"primaria": "#1E3A5F", "secundaria": "#C9A227", "fundo": "#0E1726", "texto": "#FFFFFF",
+            "texto_escuro": "#14181F", "destaque": "#FFD54A", "cartao": "#FFFFFF", "painel": "#F4F1EA"},
+  "fontes": {"titulo": "Inter-Black.otf", "texto": "Inter-SemiBold.otf", "legenda": "Inter-Bold.otf",
+             "manuscrita": "Caveat-Variable.ttf", "regular": "Inter-Regular.otf"},
+  "transcricao": {"modelo": "medium", "dispositivo": "auto",
+                  "vocabulario": ["igreja", "templo", "IPTU", "ITBI", "IPVA", "CNPJ", "dízimo", "estatuto", "ata", "imunidade tributária", "Emenda Constitucional"]}
+}
