@@ -5,12 +5,16 @@ todos os formatos e em novas tentativas (não transcreve de novo).
 """
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
 import numpy as np
 
 from .util import gravar_json, ler_json, rodar, ffmpeg_args, fmt_tempo, ErroEditor
+
+# No Windows sem modo desenvolvedor o cache do modelo funciona sem symlinks; o aviso só assusta.
+os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
 FIM_FRASE = re.compile(r"[.!?…]$")
 
