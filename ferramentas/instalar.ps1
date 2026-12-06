@@ -5,20 +5,34 @@ $Raiz = Split-Path -Parent $PSScriptRoot
 Set-Location $Raiz
 Write-Host "== Editor de videos verticais: preparando o ambiente em $Raiz ==" -ForegroundColor Cyan
 
-# 1) Python 3.10–3.13
-$py = $null
-foreach ($c in @("py -3.12", "py -3.13", "py -3.11", "py -3.10", "python")) {
-  try {
-    $v = & cmd /c "$c -c ""import sys;print('%d.%d'%sys.version_info[:2])""" 2>$null
-    if ($LASTEXITCODE -eq 0 -and $v -match '^3\.(1[0-3])$') { $py = $c; break }
-  } catch {}
+# 1) Python 3.10 a 3.14 (testado em 3.12 e 3.14)
+function Achar-Python {
+  foreach ($c in @("py -3.12", "py -3.13", "py -3.14", "py -3.11", "py -3.10", "python", "py")) {
+    try {
+      $v = & cmd /c "$c -c ""import sys;print(*sys.version_info[:2],sep='.')""" 2>$null
+      if ($LASTEXITCODE -eq 0 -and "$v" -match '^3\.(1[0-4])$') { return @($c, "$v") }
+    } catch {}
+  }
+  return $null
 }
-if (-not $py) {
-  Write-Host "Python 3.10 a 3.13 nao encontrado." -ForegroundColor Yellow
-  Write-Host "Instale com:  winget install -e --id Python.Python.3.12   (depois rode instalar.bat de novo)"
+$r = Achar-Python
+if (-not $r -and (Get-Command winget -ErrorAction SilentlyContinue)) {
+  Write-Host "Python 3.10 a 3.14 nao encontrado. Instalando o Python 3.12 pelo winget..." -ForegroundColor Yellow
+  & winget install -e --id Python.Python.3.12 --accept-package-agreements --accept-source-agreements
+  $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+  $r = Achar-Python
+}
+if (-not $r) {
+  Write-Host "Python 3.10 a 3.14 nao encontrado." -ForegroundColor Red
+  Write-Host "Instale o Python 3.12 em python.org (marque 'Add python.exe to PATH') e rode instalar.bat de novo."
   exit 1
 }
+$py, $v = $r
 Write-Host "Python: $py ($v)"
+if ($Raiz -match 'OneDrive') {
+  Write-Host "Aviso: a pasta esta dentro do OneDrive. Se a instalacao ficar lenta ou der erro de arquivo bloqueado," -ForegroundColor Yellow
+  Write-Host "       mova o projeto para C:\editor_videos e rode instalar.bat de la." -ForegroundColor Yellow
+}
 
 # 2) Ambiente virtual + dependencias
 if (-not (Test-Path ".venv\Scripts\python.exe")) { & cmd /c "$py -m venv .venv" }

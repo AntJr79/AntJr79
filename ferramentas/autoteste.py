@@ -20,6 +20,10 @@ from editor.cli import main as cli  # noqa: E402
 from editor.util import ler_json, pasta_saida  # noqa: E402
 
 AMOSTRA = RAIZ / "amostras" / "AMOSTRA DE TESTE – Igreja paga IPTU (voz sintética).mp4"
+if not AMOSTRA.exists():   # o descompactador pode ter trocado acentos/travessão no nome
+    _cands = sorted((RAIZ / "amostras").glob("*.mp4"))
+    if _cands:
+        AMOSTRA = _cands[0]
 
 
 def main():
@@ -27,7 +31,7 @@ def main():
     ap.add_argument("--versoes", default="01_,02_,03_")
     args = ap.parse_args()
     if not AMOSTRA.exists():
-        raise SystemExit(f"Amostra não encontrada: {AMOSTRA}")
+        raise SystemExit(f"Amostra não encontrada em {RAIZ / 'amostras'} (nenhum .mp4).")
     v = str(AMOSTRA)
     cli(["preparar", "-v", v, "--modelo-whisper", "small"])
     pasta = pasta_saida(AMOSTRA)
