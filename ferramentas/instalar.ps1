@@ -65,4 +65,25 @@ Write-Host "Baixando o modelo de transcricao '$Modelo' (uma vez; pode demorar)..
 # 5) Pastas e teste rapido
 foreach ($d in @("entrada", "apoio", "saida")) { New-Item -ItemType Directory -Force $d | Out-Null }
 & .venv\Scripts\python.exe -m editor formatos
-Write-Host "`nPronto. Coloque a gravacao em 'entrada' e peca no Claude Code: Edite a gravacao" -ForegroundColor Green
+
+# 6) Aplicativo com janelas: confere o tkinter e cria o atalho na area de trabalho
+$temTk = $true
+try { & .venv\Scripts\python.exe -c "import tkinter" 2>$null; if ($LASTEXITCODE -ne 0) { $temTk = $false } } catch { $temTk = $false }
+if (-not $temTk) {
+  Write-Host "Aviso: o Python instalado nao tem o tkinter (janelas). Reinstale o Python marcando 'tcl/tk and IDLE'." -ForegroundColor Yellow
+} else {
+  try {
+    $desk = [Environment]::GetFolderPath("Desktop")
+    $sh = New-Object -ComObject WScript.Shell
+    $lnk = $sh.CreateShortcut((Join-Path $desk "Editor de Videos.lnk"))
+    $lnk.TargetPath = (Join-Path $Raiz ".venv\Scripts\pythonw.exe")
+    $lnk.Arguments = "-m editor.app"
+    $lnk.WorkingDirectory = $Raiz
+    $lnk.Description = "Editor de videos verticais (Reels, Shorts, TikTok)"
+    $lnk.Save()
+    Write-Host "Atalho 'Editor de Videos' criado na area de trabalho."
+  } catch {
+    Write-Host "Nao foi possivel criar o atalho. Use 'Editor de Videos.bat' na pasta do projeto." -ForegroundColor Yellow
+  }
+}
+Write-Host "`nPronto. Abra o atalho 'Editor de Videos' (ou Editor de Videos.bat) para editar pelo aplicativo" -ForegroundColor Green

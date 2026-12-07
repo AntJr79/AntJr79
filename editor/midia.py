@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .util import exe, rodar, ffmpeg_args, ErroEditor
+from .util import exe, rodar, ffmpeg_args, ErroEditor, SEM_JANELA
 
 TAXAS_PADRAO = [Fraction(24000, 1001), Fraction(24), Fraction(25), Fraction(30000, 1001),
                 Fraction(30), Fraction(48), Fraction(50), Fraction(60000, 1001), Fraction(60)]
@@ -151,7 +151,8 @@ class LeitorQuadros:
             args += ["-t", f"{duracao:.4f}"]
         args += ["-an", "-vf", ",".join(vf), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
         self.proc = subprocess.Popen(ffmpeg_args(*args), stdout=subprocess.PIPE,
-                                     stderr=subprocess.DEVNULL, bufsize=largura * altura * 3 * 2)
+                                     stderr=subprocess.DEVNULL, bufsize=largura * altura * 3 * 2,
+                                     creationflags=SEM_JANELA)
         self.fila: queue.Queue = queue.Queue(maxsize=8)
         self.t = threading.Thread(target=self._ler, daemon=True)
         self.t.start()
@@ -210,7 +211,7 @@ class EscritorMP4:
                  "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
                  "-movflags", "+faststart", str(destino)]
         self.proc = subprocess.Popen(ffmpeg_args(*args), stdin=subprocess.PIPE,
-                                     stderr=subprocess.PIPE)
+                                     stderr=subprocess.PIPE, creationflags=SEM_JANELA)
         self.fila: queue.Queue = queue.Queue(maxsize=8)
         self.erro = None
         self.t = threading.Thread(target=self._escrever, daemon=True)

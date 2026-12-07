@@ -20,6 +20,24 @@ editoriais são tomadas pelo Claude Code na própria sessão (ver `CLAUDE.md`), 
 download do FFmpeg e do modelo na primeira vez, e preencher `perfil.json` com suas cores,
 fontes, nome/@ e o vocabulário que costuma usar (melhora a transcrição).
 
+## Uso pelo aplicativo (janelas)
+
+Abra o atalho **Editor de Videos** na área de trabalho (criado pelo `instalar.bat`) ou dê dois
+cliques em `Editor de Videos.bat` nesta pasta.
+
+1. **Vídeo gravado** — escolha da lista (pasta `entrada`) ou clique em *Procurar vídeo…*
+   (o arquivo é copiado para `entrada`; o original não é alterado).
+2. **Transcrição** — clique em *Transcrever*, leia o texto e corrija nomes, siglas e números
+   em *trocar … por …* (os tempos são mantidos; as legendas saem desse texto).
+3. **Formatos** — marque um ou mais (cada um vira um MP4), escolha a variante, a ordem da
+   explicação e se todos usam o mesmo trecho. Clique em *Gerar vídeos*.
+   - *Automático*: o editor escolhe trechos e letreiros sozinho (recortes literais da fala).
+     Confira os letreiros e a ordem antes de publicar.
+   - *Claude Code*: o pedido vai para o Claude Code, que revisa abertura, ressalvas e textos
+     conforme o `CLAUDE.md` (se o Claude Code não estiver instalado, o pedido é copiado
+     para você colar nele).
+4. *Abrir vídeos prontos* abre `saida\<vídeo>\videos`. Versões novas nunca apagam as anteriores.
+
 ## Uso diário (no Claude Code, nesta pasta)
 
 1. Coloque a gravação em `entrada\`.

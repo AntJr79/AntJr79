@@ -159,7 +159,9 @@ def cmd_verificar(args):
     v = _video(args)
     pasta = pasta_saida(v)
     rend = sorted((pasta / "planos" / "renderizados").glob("*.json"))
-    if args.versoes:
+    if getattr(args, "exatos", None):
+        rend = [r for r in rend if r.stem in args.exatos]
+    elif args.versoes:
         nomes = [x.strip().lower() for x in args.versoes.split(",")]
         rend = [r for r in rend if any(n in r.stem.lower() for n in nomes)]
     resultado = ler_json(pasta / "verificacao" / "verificacao.json", {}) or {}

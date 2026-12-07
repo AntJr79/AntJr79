@@ -25,6 +25,8 @@ EXT_VIDEO = {".mp4", ".mov", ".m4v", ".mkv", ".avi", ".webm", ".3gp", ".mts"}
 EXT_IMAGEM = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 
 LARGURA, ALTURA = 1080, 1920
+# No Windows, impede que cada ffmpeg abra uma janela de console quando o editor roda pelo aplicativo.
+SEM_JANELA = 0x08000000 if os.name == "nt" else 0
 
 
 def configurar_console() -> None:
@@ -76,6 +78,7 @@ def rodar(args: list, *, capturar: bool = True, entrada: bytes | None = None,
         stdout=subprocess.PIPE if capturar else None,
         stderr=subprocess.PIPE if capturar else None,
         cwd=str(cwd) if cwd else None,
+        creationflags=SEM_JANELA,
     )
     if checar and proc.returncode != 0:
         err = (proc.stderr or b"").decode("utf-8", "replace")[-3000:]
