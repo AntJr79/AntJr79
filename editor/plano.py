@@ -13,9 +13,7 @@ from fractions import Fraction
 from .transcricao import todas_palavras
 from .util import ErroEditor, normalizar
 
-# negativas, exceções e condições: se a frase falada tem, o texto em tela derivado dela também deve ter
-NEGATIVAS = {"nao", "nunca", "nem", "jamais", "nenhum", "nenhuma", "sem", "exceto", "salvo",
-             "menos", "somente", "apenas", "so", "desde", "caso", "condicao", "condicoes", "se"}
+# negativas, exceções e condições dos textos em tela: ver editor/fidelidade.py
 
 
 @dataclass
@@ -268,56 +266,26 @@ def blocos_legenda(palavras: list[dict], max_car: int, max_linhas: int,
 
 # ----------------------------------------------------------------- validação
 
-def _numeros(txt: str) -> set[str]:
-    return set(re.findall(r"\d+(?:[.,]\d+)?", txt))
-
-
-NUM_EXTENSO = {"um": "1", "uma": "1", "dois": "2", "duas": "2", "tres": "3", "quatro": "4", "cinco": "5",
-               "seis": "6", "sete": "7", "oito": "8", "nove": "9", "dez": "10", "cem": "100",
-               "mil": "1000", "primeiro": "1", "segundo": "2", "terceiro": "3", "quarto": "4"}
-
-
-def validar(plano: dict, transc: dict, pecas: list[Peca], estilo: dict) -> list[str]:
-    """Verifica fidelidade dos textos em tela à fala efetivamente usada."""
-    avisos = []
-    pal_usadas = palavras_saida(pecas, transc)
-    falado_usado = " ".join(p["w"] for p in pal_usadas)
-    falado_todo = " ".join(p["w"] for p in todas_palavras(transc))
-    norm_usado = set(normalizar(falado_usado).split())
-    nums_falados = _numeros(falado_todo) | {NUM_EXTENSO[w] for w in normalizar(falado_todo).split()
-                                             if w in NUM_EXTENSO}
+def validar(plano: dict, transc: dict, pecas: list[Peca] | None, estilo: dict) -> list[str]:
+    """Fidelidade dos textos em tela ao trecho exibido (editor/fidelidade.py) + checagens de forma."""
+    from .fidelidade import validar_fidelidade, textos_do_plano
+    avisos = validar_fidelidade(plano, transc, pecas)
+    pal_usadas = palavras_saida(pecas, transc) if pecas is not None else todas_palavras(transc)
+    norm_usado = set(normalizar(" ".join(p["w"] for p in pal_usadas)).split())
     max_pal = int(estilo.get("lousa", {}).get("max_palavras_item", 8))
-    textos = []
-    for el in plano.get("elementos", []):
-        for k in ("texto", "titulo", "pergunta", "rotulo_data"):
-            if el.get(k):
-                textos.append((el.get("tipo", "?"), el[k], el))
-    for nome in ("letreiro_inicial", "pergunta", "titulo", "gancho"):
-        if isinstance(plano.get(nome), str):
-            textos.append((nome, plano[nome], {}))
-    for tipo, txt, el in textos:
-        for n in _numeros(txt) - nums_falados:
-            avisos.append(f"ERRO: número '{n}' em {tipo} ('{txt}') não aparece na fala.")
+    for item in textos_do_plano(plano):
+        tipo, txt, el = item["tipo"], item["texto"], item["el"]
         palavras = [w for w in normalizar(txt).split() if len(w) > 3]
-        if palavras and tipo not in ("pergunta", "cartao_pergunta", "fechamento", "capa"):
+        if palavras and tipo not in ("pergunta", "cartao_pergunta", "fechamento", "capa") \
+                and not tipo.startswith("pagina"):
             cobertura = sum(w in norm_usado for w in palavras) / len(palavras)
             if cobertura < 0.4 and not el.get("editorial"):
                 avisos.append(f"AVISO: {tipo} '{txt}' tem pouca correspondência com a fala usada "
                               f"({cobertura:.0%}). Confirme a fidelidade ou marque \"editorial\": true.")
         if tipo.startswith("lousa") and len(txt.split()) > max_pal:
             avisos.append(f"AVISO: item de lousa com {len(txt.split())} palavras (máx. {max_pal}): '{txt}'.")
-        if el.get("frase"):
-            fr = next((f for f in transc["frases"] if f["id"] == el["frase"]), None)
-            if fr:
-                neg_fala = NEGATIVAS & set(normalizar(fr["texto"]).split())
-                # considera todos os textos em tela derivados da mesma frase
-                irmaos = " ".join(x.get("texto", "") for x in plano.get("elementos", [])
-                                  if x.get("frase") == el["frase"])
-                neg_txt = NEGATIVAS & set(normalizar(irmaos).split())
-                if neg_fala and not neg_txt and tipo not in ("zoom",):
-                    avisos.append(f"AVISO: a frase {el['frase']} tem negativa/exceção "
-                                  f"({', '.join(sorted(neg_fala))}) que não aparece em '{txt}'. Confira se o texto "
-                                  "em tela não perdeu uma negativa, exceção ou condição.")
+    if pecas is None:
+        return avisos
     # cortes no meio de frases
     for t in resolver_trechos(plano, transc, transc.get("duracao_audio", 1e9)):
         for p in todas_palavras(transc):

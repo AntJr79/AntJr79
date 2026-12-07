@@ -37,6 +37,15 @@ cliques em `Editor de Videos.bat` nesta pasta.
      conforme o `CLAUDE.md` (se o Claude Code não estiver instalado, o pedido é copiado
      para você colar nele).
 4. *Abrir vídeos prontos* abre `saida\<vídeo>\videos`. Versões novas nunca apagam as anteriores.
+5. *Preparar postagem* — escolha as versões e a capa (*Sugerir capas* mostra os quadros mais
+   nítidos da gravação, sem legendas; ou digite outro instante). Para cada versão sai
+   `saida\<vídeo>\publicar\<versão>\` com o MP4, `capa.jpg`, `titulo.txt`, `descricao.txt`,
+   `legendas.srt` (UTF-8, do que foi dito, nos tempos do vídeo final) e `manifesto.json`
+   (verificações). B-roll sem fala sai sem `.srt`. A publicação continua sendo sua.
+
+Textos em tela são conferidos com a fala **que aparece no vídeo** (não com a gravação inteira):
+número, unidade, negativa e condição. Contradição verificável impede a renderização; caso duvidoso
+aparece no `relatorio.md` em **Conferir antes de publicar**.
 
 ## Uso diário (no Claude Code, nesta pasta)
 
@@ -68,6 +77,7 @@ editor.bat rascunho   -v "nome" --pedido "lo-fi, caixinha e tela dividida, mesmo
 editor.bat previa     -v "nome" --versoes 03 --em 10 --segundos 4
 editor.bat renderizar -v "nome" --versoes 01,03
 editor.bat verificar  -v "nome"
+editor.bat pacote     -v "nome" --versoes 01 [--capa-em 12.5] [--candidatas]   pasta de postagem
 editor.bat ajustar tela_dividida legenda.tamanho=64 painel.tamanho_item=74
 ```
 
@@ -76,8 +86,9 @@ editor.bat ajustar tela_dividida legenda.tamanho=64 painel.tamanho_item=74
 ```
 entrada/   originais (nunca alterados)        apoio/   imagens próprias/licenciadas p/ B-roll
 saida/<vídeo>/ transcricao.json|txt, quadros/, planos/*.json, planos/renderizados/,
-               videos/*.mp4, previas/, carrossel/, verificacao/, relatorio.md
+               videos/*.mp4, previas/, carrossel/, verificacao/, publicar/, relatorio.md
 editor/    código (Python)                    perfil.json  identidade visual
 ajustes.json  ajustes por modelo (criado ao usar "ajustar")
 amostras/  amostra de teste sintética (identificada) usada no teste de aceite
+tests/     testes automáticos (python -m unittest discover -s tests)
 ```

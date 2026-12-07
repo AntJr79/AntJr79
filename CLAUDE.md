@@ -36,7 +36,13 @@ Execute os comandos a partir da raiz do projeto. No Windows: `editor.bat <comand
    `saida/<vídeo>/verificacao/<versão>/_folha.jpg` (quadros nos cortes e letreiros).
    Corrija e reexporte o que falhar.
 9. **Entregar**: mostre a lista curta (`saida/<vídeo>/relatorio.md`): arquivo, duração e trechos
-   usados. A publicação é do usuário.
+   usados, e os itens de **Conferir antes de publicar**. A publicação é do usuário.
+10. **Pacote de postagem** (se pedido, "prepare a postagem"): `editor.bat pacote -v NOME --versoes 01`
+   → `saida/<vídeo>/publicar/<versão>/` com MP4, `capa.jpg`, `titulo.txt`, `descricao.txt`,
+   `legendas.srt` e `manifesto.json`. `--candidatas` lista quadros nítidos; `--capa-em 12.5` escolhe.
+   Título vem de `titulo_postagem`/`gancho`/`letreiro_inicial`/`titulo` do plano (já validados) ou da
+   1ª frase; descrição de `descricao`/`texto_postagem` (também validados frase a frase) ou da fala
+   literal. B-roll: sem SRT (`"sem_fala": true` no manifesto).
 
 ## Regras editoriais (obrigatórias)
 
@@ -56,6 +62,19 @@ Execute os comandos a partir da raiz do projeto. No Windows: `editor.bat <comand
   (`"variante": "cartoes"`) só se o usuário pedir.
 - Lousa: no máximo ~6 palavras por item; reduza até ficar legível no celular.
 - Conteúdo jurídico: não "melhore" a tese do usuário; não tire ressalvas.
+
+### Fidelidade conferida pelo renderizador (`editor/fidelidade.py`)
+
+Cada texto em tela (letreiro, gancho, painel, capa, páginas, `texto_postagem`...) é comparado com a
+fala **exibida na montagem** — a frase vinculada (`frase`/`frases`/`suporte`) ou, sem vínculo, a frase
+exibida mais parecida. **ERRO** (bloqueia): número/unidade que não está no trecho exibido ("30 dias"
+quando o corte só tem "10 dias"; "30%" × "30 dias"), negativa omitida ou acrescentada sobre o mesmo
+predicado, condição forte ("desde que", "exceto", "salvo", "se...") logo antes/depois da conclusão e
+fora do corte, condições anunciadas ("existem condições") sem nenhuma delas no corte. **REVISAR**
+(vai ao relatório): ressalva fraca ("mas...") fora do corte, lista de condições parcialmente cortada,
+número dito sem a unidade. Condição em outra frase: `"condicoes": ["F12"]` no elemento. Rótulos de
+interface ("1/3", "pág. 2") não são afirmações; elemento puramente visual: `"apresentacao": true`.
+Cartões de número mostram o valor final desde o 1º quadro (`"contagem": true` só se pedido).
 
 ## Estilo dinâmico (retenção) — `"modelo": "dinamico"` ou `"dinamico": true` em outro modelo
 

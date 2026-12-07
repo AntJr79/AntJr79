@@ -3,6 +3,8 @@
 1. Escolha o vídeo (da pasta entrada ou de qualquer pasta: ele é copiado, nunca movido).
 2. Transcreva e corrija palavras erradas (nomes, siglas, números) antes das legendas.
 3. Marque os formatos e gere. Cada formato vira um MP4 em saida/<vídeo>/videos.
+4. "Preparar postagem": por versão, MP4 + capa + título + descrição + legendas .srt em
+   saida/<vídeo>/publicar/<versão>/ (a publicação continua sendo sua).
 """
 from __future__ import annotations
 
@@ -231,7 +233,8 @@ class App(tk.Tk):
         self.bt_gerar.pack(side="left")
         self.bt_pasta = ttk.Button(bts, text="Abrir vídeos prontos", command=self.abrir_videos)
         self.bt_pasta.pack(side="left", padx=8)
-        ttk.Button(bts, text="Relatório", command=self.abrir_relatorio).pack(side="left")
+        ttk.Button(bts, text="Preparar postagem", command=self.preparar_postagem).pack(side="left")
+        ttk.Button(bts, text="Relatório", command=self.abrir_relatorio).pack(side="left", padx=8)
 
         # andamento
         baixo = ttk.LabelFrame(self, text="Andamento", padding=8)
@@ -492,6 +495,18 @@ class App(tk.Tk):
         alvo = Path(pasta) / "videos"
         abrir(alvo if alvo.exists() else Path(pasta))
 
+    def preparar_postagem(self):
+        v = self.video()
+        if not v:
+            return
+        from . import publicar
+        pasta = pasta_saida(v)
+        versoes = publicar.versoes_de_video(pasta)
+        if not versoes:
+            messagebox.showinfo(TITULO, "Ainda não há vídeos prontos deste original. Gere os vídeos primeiro.")
+            return
+        JanelaPostagem(self, v, pasta, versoes)
+
     def abrir_relatorio(self):
         v = self.var_video.get()
         if not v:
@@ -501,6 +516,137 @@ class App(tk.Tk):
             abrir(rel)
         else:
             messagebox.showinfo(TITULO, "Ainda não há relatório para este vídeo.")
+
+
+class JanelaPostagem(tk.Toplevel):
+    """Escolhe as versões e a capa; cria saida/<vídeo>/publicar/<versão>/ para cada uma."""
+
+    def __init__(self, app: "App", video: Path, pasta: Path, versoes: list[str]):
+        super().__init__(app)
+        self.app, self.video, self.pasta, self.versoes = app, video, pasta, versoes
+        self.title("Preparar postagem")
+        self.transient(app)
+        self.cands: list[dict] = []
+        self.fotos: list = []
+        f = ttk.Frame(self, padding=12)
+        f.pack(fill="both", expand=True)
+        ttk.Label(f, text="Versões (Ctrl+clique para várias):").grid(row=0, column=0, sticky="w")
+        self.lista = tk.Listbox(f, selectmode="extended", height=min(10, len(versoes)), width=42,
+                                exportselection=False)
+        for x in versoes:
+            self.lista.insert("end", x)
+        self.lista.grid(row=1, column=0, sticky="nsew", rowspan=4)
+        self.lista.selection_set("end")
+        self.lista.bind("<<ListboxSelect>>", lambda e: self._limpar_capas())
+
+        lado = ttk.LabelFrame(f, text="Capa", padding=8)
+        lado.grid(row=0, column=1, rowspan=5, sticky="nsew", padx=(12, 0))
+        self.var_capa = tk.StringVar(value="auto")
+        ttk.Radiobutton(lado, text="Automática (quadro mais nítido)", variable=self.var_capa,
+                        value="auto").pack(anchor="w")
+        ttk.Button(lado, text="Sugerir capas (1 versão)", command=self.sugerir).pack(anchor="w", pady=4)
+        self.grade = ttk.Frame(lado)
+        self.grade.pack(anchor="w")
+        outro = ttk.Frame(lado)
+        outro.pack(anchor="w", pady=(6, 0))
+        ttk.Radiobutton(outro, text="Outro instante (segundos):", variable=self.var_capa,
+                        value="manual").pack(side="left")
+        self.var_seg = tk.StringVar()
+        ttk.Entry(outro, textvariable=self.var_seg, width=7).pack(side="left", padx=4)
+        self.var_titulo = tk.BooleanVar(value=True)
+        ttk.Checkbutton(lado, text="Título sobre a capa", variable=self.var_titulo).pack(anchor="w", pady=(6, 0))
+
+        bts = ttk.Frame(f)
+        bts.grid(row=5, column=0, columnspan=2, sticky="ew", pady=(12, 0))
+        ttk.Button(bts, text="Criar pacote(s)", style="Grande.TButton", command=self.criar).pack(side="left")
+        ttk.Button(bts, text="Abrir pasta publicar", command=self.abrir_pasta).pack(side="left", padx=8)
+        ttk.Label(f, text="Título e descrição vêm dos textos do plano (já conferidos com a fala) ou da própria "
+                          "fala.\nConfira antes de publicar. B-roll (sem fala) sai sem legendas .srt.",
+                  foreground="#555").grid(row=6, column=0, columnspan=2, sticky="w", pady=(8, 0))
+
+    def selecionadas(self) -> list[str]:
+        return [self.versoes[i] for i in self.lista.curselection()]
+
+    def _limpar_capas(self):
+        for w in self.grade.winfo_children():
+            w.destroy()
+        self.cands, self.fotos = [], []
+        if self.var_capa.get().startswith("c"):
+            self.var_capa.set("auto")
+
+    def sugerir(self):
+        sel = self.selecionadas()
+        if len(sel) != 1:
+            messagebox.showinfo(TITULO, "Selecione uma única versão para escolher a capa.", parent=self)
+            return
+        from . import publicar
+        versao, video, pasta = sel[0], self.video, self.pasta
+
+        def tarefa():
+            d, _ = publicar._renderizado(pasta, versao)
+            mp4 = publicar._mp4_da_versao(pasta, versao, d["resultado"])
+            cands = publicar.candidatas_capa(video, mp4, d["resultado"])
+            minis = publicar.miniaturas(video, mp4, d["resultado"], cands, pasta / ".tmp" / "capas" / versao, 120)
+            return cands, minis
+
+        self.app.rodar(f"Procurando quadros nítidos para a capa de {versao}", tarefa, self._mostrar)
+
+    def _mostrar(self, r):
+        from PIL import Image, ImageTk
+        self._limpar_capas()
+        self.cands, minis = r
+        for i, (c, m) in enumerate(zip(self.cands, minis)):
+            foto = ImageTk.PhotoImage(Image.open(m))
+            self.fotos.append(foto)
+            ttk.Radiobutton(self.grade, image=foto, text=f"{c['t']:.1f}s", compound="top",
+                            variable=self.var_capa, value=f"c{i}").grid(row=i // 3, column=i % 3, padx=3, pady=3)
+        if self.cands:
+            self.var_capa.set("c0")
+
+    def criar(self):
+        sel = self.selecionadas()
+        if not sel:
+            messagebox.showinfo(TITULO, "Selecione ao menos uma versão.", parent=self)
+            return
+        escolha, capa_em = self.var_capa.get(), None
+        if escolha == "manual":
+            try:
+                capa_em = float(self.var_seg.get().replace(",", "."))
+            except ValueError:
+                messagebox.showerror(TITULO, "Digite o instante da capa em segundos (ex.: 12,5).", parent=self)
+                return
+        elif escolha.startswith("c") and self.cands:
+            capa_em = self.cands[int(escolha[1:])]["t"]
+        if capa_em is not None and len(sel) > 1:
+            messagebox.showinfo(TITULO, "A capa escolhida vale para uma versão. Selecione só uma, "
+                                        "ou use a capa automática.", parent=self)
+            return
+        from . import publicar
+        video, titulo = self.video, self.var_titulo.get()
+
+        def tarefa():
+            feitos = []
+            for versao in sel:
+                try:
+                    r = publicar.montar_pacote(video, versao, capa_em=capa_em, com_titulo_na_capa=titulo)
+                except Exception as e:
+                    print(f"✖ {versao}: {e}")
+                    continue
+                for linha in publicar.resumo(r):
+                    print(linha)
+                feitos.append(r)
+            return feitos
+
+        def fim(feitos):
+            if feitos and messagebox.askyesno(TITULO, f"{len(feitos)} pacote(s) pronto(s). Abrir a pasta?",
+                                              parent=self):
+                abrir(Path(feitos[-1]["pasta"]))
+
+        self.app.rodar("Preparando pacote(s) de postagem", tarefa, fim)
+
+    def abrir_pasta(self):
+        alvo = self.pasta / "publicar"
+        abrir(alvo if alvo.exists() else self.pasta)
 
 
 class _ArquivoErros:

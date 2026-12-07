@@ -21,6 +21,7 @@ def montar(pasta: Path) -> str:
         if res.get("tipo") == "imagens":
             linhas.append(f"## {res['versao']} — {mod}: {len(res['arquivos'])} imagens")
             linhas.append(f"- Pasta: `{res['pasta']}`")
+            linhas += _avisos(res)
             linhas.append("")
             continue
         if not res.get("arquivo"):
@@ -40,10 +41,21 @@ def montar(pasta: Path) -> str:
                           f"no original: “{txt}”")
         if res.get("midias"):
             linhas.append(f"- Imagens de apoio: {', '.join(res['midias'])}")
-        for a in res.get("avisos", []):
-            linhas.append(f"- ⚠ {a}")
+        linhas += _avisos(res)
         linhas.append("")
     return "\n".join(linhas)
+
+
+def _avisos(res: dict) -> list[str]:
+    """REVISAR primeiro (conferência editorial antes de publicar), depois os avisos técnicos."""
+    av = res.get("avisos", [])
+    rev = [a for a in av if a.startswith("REVISAR")]
+    out = []
+    if rev:
+        out.append("- **Conferir antes de publicar** (texto em tela × fala exibida):")
+        out += [f"  - {a.removeprefix('REVISAR: ')}" for a in rev]
+    out += [f"- ⚠ {a}" for a in av if not a.startswith("REVISAR")]
+    return out
 
 
 def gravar(pasta: Path) -> Path:

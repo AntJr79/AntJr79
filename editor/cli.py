@@ -12,6 +12,7 @@ Comandos principais
   verificar  [-v NOME] [--versoes a,b]    ffprobe, decodificação completa, quadros, volume, sincronia
   ajustar    MODELO chave=valor ...       salva ajustes reutilizáveis (fonte, cor, posição, ritmo)
   relatorio  [-v NOME]                    lista curta das versões entregues
+  pacote     [-v NOME] [--versoes 01] [--capa-em 12.5] [--candidatas]  pasta de postagem (MP4, capa, título, descrição, SRT)
   editar     [-v NOME] [--pedido "..."]   fluxo automático completo (rascunho → render → verificação)
 """
 from __future__ import annotations
@@ -213,6 +214,43 @@ def cmd_relatorio(args):
     print(p.read_text(encoding="utf-8"))
 
 
+def cmd_pacote(args):
+    """Pacote de postagem: MP4 + capa + título + descrição + SRT + manifesto, por versão em vídeo."""
+    from . import publicar
+    v = _video(args)
+    pasta = pasta_saida(v)
+    disponiveis = publicar.versoes_de_video(pasta)
+    if args.versoes:
+        pedidas = [x.strip() for x in args.versoes.split(",") if x.strip()]
+        alvo = [d for d in disponiveis if any(d == p or d.startswith(p) for p in pedidas)]
+        # entre _v2/_v3 da mesma versão, o pedido "03" pega todas; "03_tela_dividida_v3" pega só ela
+    else:
+        alvo = disponiveis
+    if not alvo:
+        raise ErroEditor("Nenhuma versão em vídeo para empacotar. Versões disponíveis: "
+                         + (", ".join(disponiveis) or "nenhuma"))
+    if args.candidatas:
+        for versao in alvo:
+            d, _ = publicar._renderizado(pasta, versao)
+            mp4 = publicar._mp4_da_versao(pasta, versao, d["resultado"])
+            cands = publicar.candidatas_capa(v, mp4, d["resultado"])
+            minis = publicar.miniaturas(v, mp4, d["resultado"], cands, pasta / ".tmp" / "capas" / versao)
+            print(f"{versao}: instantes sugeridos para a capa (do mais nítido):")
+            for c, m in zip(cands, minis):
+                print(f"   {c['t']:7.2f}s  nitidez {c['nitidez']:8.1f}  {m}")
+        return
+    if args.capa_em is not None and len(alvo) > 1:
+        raise ErroEditor("--capa-em vale para uma versão por vez: indique --versoes.")
+    falhas = 0
+    for versao in alvo:
+        r = publicar.montar_pacote(v, versao, capa_em=args.capa_em, com_titulo_na_capa=not args.capa_sem_titulo)
+        for linha in publicar.resumo(r):
+            print(linha)
+        falhas += not r["ok"]
+    if falhas:
+        raise ErroEditor(f"{falhas} pacote(s) com verificação falhando (ver manifesto.json).")
+
+
 def cmd_editar(args):
     from .render import preparar
     v = _video(args)
@@ -269,6 +307,12 @@ def main(argv=None):
     s.add_argument("atribuicoes", nargs="+")
     s.set_defaults(f=cmd_ajustar)
     com_video("relatorio").set_defaults(f=cmd_relatorio)
+    s = com_video("pacote", help="prepara a pasta de postagem (MP4, capa, título, descrição, SRT)")
+    s.add_argument("--versoes", help="ex.: 01,03_tela_dividida_v2 (sem: todas as versões em vídeo)")
+    s.add_argument("--capa-em", type=float, default=None, help="instante da capa no vídeo final (s)")
+    s.add_argument("--candidatas", action="store_true", help="só lista/gera miniaturas de capas sugeridas")
+    s.add_argument("--capa-sem-titulo", action="store_true", help="capa sem o título por cima")
+    s.set_defaults(f=cmd_pacote)
     s = com_video("editar")
     s.add_argument("--pedido")
     s.add_argument("--modelo-whisper", default=None)

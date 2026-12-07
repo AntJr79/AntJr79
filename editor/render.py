@@ -103,6 +103,17 @@ def carregar_plano(pasta: Path, versao: str) -> tuple[dict, Path]:
     return ler_json(p), p
 
 
+def sha_transcricao(transc: dict) -> str:
+    from .publicar import sha_transcricao as f
+    return f(transc)
+
+
+def _barrar_erros(avisos: list[str], plano: dict) -> None:
+    erros = [a for a in avisos if a.startswith("ERRO")]
+    if erros and not plano.get("ignorar_erros"):
+        raise ErroEditor("O plano tem textos que não correspondem à fala exibida:\n" + "\n".join(erros))
+
+
 def renderizar(video: Path, plano: dict, prep: dict, previa: tuple | None = None,
                destino: Path | None = None) -> dict:
     """Renderiza uma versão. previa=(inicio_s, duracao_s) gera só um trecho curto."""
@@ -113,18 +124,25 @@ def renderizar(video: Path, plano: dict, prep: dict, previa: tuple | None = None
     estilo = estilo_para(modelo, plano.get("estilo"))
     versao = plano.get("versao") or modelo
     t_ini = time.time()
+    if modelo in ("carrossel", "broll"):
+        # sem montagem de vídeo da fala: os textos são conferidos contra as frases vinculadas
+        av_txt = validar(plano, transc, None, estilo)
+        _barrar_erros(av_txt, plano)
     if modelo == "carrossel":
         from .carrossel import exportar
         dest = caminho_livre(pasta / "carrossel" / versao)
         arquivos = exportar(plano, estilo, transc, dest, video)
-        return {"versao": versao, "modelo": modelo, "tipo": "imagens", "arquivos": [str(a) for a in arquivos],
-                "pasta": str(dest)}
+        r = {"versao": versao, "modelo": modelo, "tipo": "imagens", "arquivos": [str(a) for a in arquivos],
+             "pasta": str(dest), "avisos": av_txt}
+        _gravar_renderizado(pasta, plano, r, dest)
+        return r
     if modelo == "broll":
         from .broll import renderizar_broll
         dest = destino or caminho_livre(pasta / "videos" / f"{versao}.mp4")
         dest.parent.mkdir(parents=True, exist_ok=True)
         r = renderizar_broll(plano, estilo, pasta, dest, plano.get("fps", "30"))
         r.update({"versao": versao, "modelo": modelo, "arquivo": str(dest) if r["status"] == "ok" else None})
+        r["avisos"] = list(dict.fromkeys(av_txt + r.get("avisos", [])))
         _gravar_renderizado(pasta, plano, r, dest)
         return r
 
@@ -133,6 +151,8 @@ def renderizar(video: Path, plano: dict, prep: dict, previa: tuple | None = None
     if plano.get("corte_pausas", {}).get("ativo") is False:
         ritmo["corte_pausas"] = False
     pecas, trechos = montar_linha_tempo(plano, transc, info.duracao, info.fps, ritmo)
+    avisos = validar(plano, transc, pecas, estilo)   # antes de montar: falha cedo e barato
+    _barrar_erros(avisos, plano)
     dur = duracao_saida(pecas)
     rosto = rosto_na_montagem(prep["analise"], info)
     print(f"→ {versao}: {len(trechos)} trecho(s), {len(pecas)} pedaço(s) após corte de pausas, {dur:.1f}s")
@@ -141,10 +161,6 @@ def renderizar(video: Path, plano: dict, prep: dict, previa: tuple | None = None
     ctx = Contexto(plano=plano, estilo=estilo, transc=transc, pecas=pecas,
                    palavras=palavras_saida(pecas, transc), dur=dur, fps=info.fps, rosto=rosto,
                    res=resolucao_trabalho(info), montagem=montagem, pasta=pasta)
-    avisos = validar(plano, transc, pecas, estilo)
-    erros = [a for a in avisos if a.startswith("ERRO")]
-    if erros and not plano.get("ignorar_erros"):
-        raise ErroEditor("O plano tem textos que não correspondem à fala:\n" + "\n".join(erros))
     cena = RENDERIZADORES[modelo](ctx)
     audio_de = None
     if modelo == "dinamico" or plano.get("dinamico"):
@@ -186,6 +202,7 @@ def renderizar(video: Path, plano: dict, prep: dict, previa: tuple | None = None
         "ampliacao_max": stats["ampliacao_max"],
         "avisos": list(dict.fromkeys(avisos + ctx.avisos)),
         "tempo_render_s": round(time.time() - t_ini, 1),
+        "transcricao_sha256": sha_transcricao(transc),   # o pacote de postagem confere a mesma revisão
     }
     _gravar_renderizado(pasta, plano, resultado, dest)
     return resultado

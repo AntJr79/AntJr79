@@ -6,7 +6,8 @@
 - Ritmo de enquadramento: aproximação alternada a cada corte (esconde o "pulo" do
   corte), aproximação lenta contínua e "punch" nas trocas de trecho — sempre dentro do
   limite de nitidez (ampliação ≤ 1,5×).
-- Números falados em destaque (cartão com contagem animada; anos só aparecem).
+- Números falados em destaque (cartão com o valor final desde o 1º quadro; contagem animada só com
+  "contagem": true no plano — prazos, artigos e valores nunca aparecem com número intermediário).
 - Ícones animados (alerta automático em "atenção/cuidado/importante"; check, X,
   documento, calendário, dinheiro e igreja quando o plano pedir).
 - Imagens da pasta apoio inseridas na fala: tela dividida (imagem em cima, você
@@ -351,7 +352,7 @@ def numeros(cena: Cena, ctx, cfg: dict, ocupado: list) -> list[float]:
             continue
         t1 = min(ctx.dur, t0 + float(c["duracao"]))
         alvo = int(digitos)
-        contar = not ano and alvo <= 100000 and w.isdigit()
+        contar = bool(ctx.plano.get("contagem")) and not ano and alvo <= 100000 and w.isdigit()
         cache: dict = {}
 
         def desenhar(tela, t, q, t0=t0, t1=t1, w=w, alvo=alvo, contar=contar, cache=cache, yc=yc):
