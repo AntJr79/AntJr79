@@ -19,11 +19,12 @@ from tkinter import ttk, filedialog, messagebox
 
 from . import fluxo
 from .catalogo import MODELOS, NARRATIVAS
-from .util import ENTRADA, SAIDA, RAIZ, listar_videos, pasta_saida, SEM_JANELA
+from .util import ENTRADA, SAIDA, RAIZ, APOIO, listar_videos, pasta_saida, SEM_JANELA
 
 TITULO = "Editor de Vídeos Verticais — Reels, Shorts e TikTok"
 
 DESCRICAO = {
+    "dinamico": "Gancho, legenda animada, zoom, ícones, imagens, sons",
     "fala_direta": "Você falando, com letreiro e aproximações",
     "lofi": "Simples e natural, só corte de pausas",
     "caixinha": "Pergunta em caixinha e você respondendo",
@@ -132,7 +133,7 @@ class App(tk.Tk):
         self.cb_video.grid(row=0, column=0, sticky="ew")
         self.cb_video.bind("<<ComboboxSelected>>", lambda e: self.mostrar_transcricao())
         ttk.Button(p1, text="Procurar vídeo…", command=self.procurar).grid(row=0, column=1, padx=(6, 0))
-        ttk.Button(p1, text="Abrir pasta entrada", command=lambda: abrir(ENTRADA)).grid(row=0, column=2, padx=(6, 0))
+        ttk.Button(p1, text="Pasta apoio (imagens)", command=lambda: abrir(APOIO)).grid(row=0, column=2, padx=(6, 0))
         linha = ttk.Frame(p1)
         linha.grid(row=1, column=0, columnspan=3, sticky="ew", pady=(8, 0))
         ttk.Label(linha, text="Transcrição:").pack(side="left")
@@ -176,7 +177,7 @@ class App(tk.Tk):
         self.sel: dict[str, tuple[tk.BooleanVar, tk.StringVar | None, list]] = {}
         r = 1
         for chave, m in MODELOS.items():
-            v = tk.BooleanVar(value=chave in ("lofi", "caixinha", "tela_dividida"))
+            v = tk.BooleanVar(value=chave in ("dinamico", "tela_dividida"))
             ck = ttk.Checkbutton(p3, text=m["nome"], variable=v)
             ck.grid(row=r, column=0, sticky="w")
             widgets = [ck]
@@ -198,7 +199,19 @@ class App(tk.Tk):
         ttk.Combobox(p3, textvariable=self.var_narr, values=[n[0] for n in NARR_OPCOES], state="readonly",
                      width=34).grid(row=r, column=1, columnspan=2, sticky="w", padx=(8, 0))
         r += 1
-        self.var_mesmo = tk.BooleanVar(value=True)
+        self.var_turbo = tk.BooleanVar(value=False)
+        ttk.Checkbutton(p3, text="Turbinar os outros formatos (zoom ritmado, barra, flash, realce)",
+                        variable=self.var_turbo).grid(row=r, column=0, columnspan=3, sticky="w", pady=(6, 0))
+        r += 1
+        linha_som = ttk.Frame(p3)
+        linha_som.grid(row=r, column=0, columnspan=3, sticky="w")
+        self.var_sons = tk.BooleanVar(value=True)
+        ttk.Checkbutton(linha_som, text="Efeitos sonoros", variable=self.var_sons).pack(side="left")
+        self.var_musica = tk.BooleanVar(value=False)
+        ttk.Checkbutton(linha_som, text="Música de fundo (arquivo trilha.mp3 na pasta apoio)",
+                        variable=self.var_musica).pack(side="left", padx=(12, 0))
+        r += 1
+        self.var_mesmo = tk.BooleanVar(value=False)
         ttk.Checkbutton(p3, text="Usar o mesmo trecho em todos (muda só a apresentação)",
                         variable=self.var_mesmo).grid(row=r, column=0, columnspan=3, sticky="w", pady=(6, 0))
         r += 1
@@ -409,12 +422,13 @@ class App(tk.Tk):
         if self.var_revisao.get() == "claude":
             return self.gerar_com_claude(v, pedidos, modo, narr)
         mw = self.modelo_whisper()
+        turbo, sons, musica = self.var_turbo.get(), self.var_sons.get(), self.var_musica.get()
 
         def tarefa():
             if not fluxo.transcricao_existente(v):
                 fluxo.transcrever_video(v, mw)
                 self.fila.put(("chamar", self.mostrar_transcricao))
-            return fluxo.gerar(v, pedidos, modo, narr)
+            return fluxo.gerar(v, pedidos, modo, narr, turbinar=turbo, efeitos_sonoros=sons, musica=musica)
 
         self.rodar("Gerando os vídeos", tarefa, self._gerou)
 
@@ -434,6 +448,12 @@ class App(tk.Tk):
 
     def gerar_com_claude(self, v, pedidos, modo, narr):
         pedido = fluxo.pedido_claude(v, pedidos, modo, narr)
+        if self.var_turbo.get():
+            pedido += " Turbine os demais formatos (dinamico: true)."
+        if not self.var_sons.get():
+            pedido += " Sem efeitos sonoros."
+        if self.var_musica.get():
+            pedido += " Com música de fundo da pasta apoio."
         if not fluxo.claude_disponivel():
             self.clipboard_clear()
             self.clipboard_append(pedido)

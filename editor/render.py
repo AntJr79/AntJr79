@@ -146,6 +146,10 @@ def renderizar(video: Path, plano: dict, prep: dict, previa: tuple | None = None
     if erros and not plano.get("ignorar_erros"):
         raise ErroEditor("O plano tem textos que não correspondem à fala:\n" + "\n".join(erros))
     cena = RENDERIZADORES[modelo](ctx)
+    audio_de = None
+    if modelo == "dinamico" or plano.get("dinamico"):
+        from .dinamico import turbinar
+        audio_de = turbinar(cena, ctx, completo=(modelo == "dinamico")).get("audio")
     fr = Fraction(info.fps)
     if previa:
         ini, d = previa
@@ -153,14 +157,15 @@ def renderizar(video: Path, plano: dict, prep: dict, previa: tuple | None = None
         n = int(round(min(d, dur - ini) * fr))
         dest = destino or caminho_livre(pasta / "previas" / f"{versao}_previa.mp4")
         dest.parent.mkdir(parents=True, exist_ok=True)
-        stats = cena.renderizar(montagem, ctx.res, info.fps, dest, n, inicio=ini, progresso=False)
+        stats = cena.renderizar(montagem, ctx.res, info.fps, dest, n, inicio=ini, audio_de=audio_de,
+                                     progresso=False)
         png = dest.with_suffix(".png")
         cena.quadro_png(montagem, ctx.res, info.fps, ini + min(d, dur - ini) / 2, png)
         return {"versao": versao, "modelo": modelo, "arquivo": str(dest), "quadro": str(png),
                 "inicio": ini, "duracao": n / float(fr)}
     dest = destino or caminho_livre(pasta / "videos" / f"{versao}.mp4")
     dest.parent.mkdir(parents=True, exist_ok=True)
-    stats = cena.renderizar(montagem, ctx.res, info.fps, dest, ctx.n_quadros)
+    stats = cena.renderizar(montagem, ctx.res, info.fps, dest, ctx.n_quadros, audio_de=audio_de)
     if stats["ampliacao_max"] > 1.55:
         ctx.avisos.append(f"Ampliação máxima {stats['ampliacao_max']:.2f}× — pode perder nitidez.")
     leg = ctx.estilo["legenda"]

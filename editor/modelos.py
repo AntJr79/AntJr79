@@ -201,6 +201,15 @@ def fala_direta(ctx: Contexto) -> Cena:
     return cena
 
 
+def dinamico(ctx: Contexto) -> Cena:
+    """Base do estilo viral: vídeo cheio + letreiros pedidos; o resto vem de dinamico.turbinar."""
+    cena = Cena()
+    video_cheio(cena, ctx)
+    for el, t0, t1 in ctx.elementos("letreiro"):
+        letreiro(cena, ctx, el["texto"], t0, t1, el.get("y"), el.get("tamanho"))
+    return cena
+
+
 def lofi(ctx: Contexto) -> Cena:
     cena = Cena()
     video_cheio(cena, ctx, zoom_eventos=False)
@@ -826,6 +835,7 @@ def lousa(ctx: Contexto) -> Cena:
 
 RENDERIZADORES = {
     "fala_direta": fala_direta,
+    "dinamico": dinamico,
     "lofi": lofi,
     "caixinha": caixinha,
     "tela_dividida": tela_dividida,

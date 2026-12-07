@@ -57,6 +57,35 @@ Execute os comandos a partir da raiz do projeto. No Windows: `editor.bat <comand
 - Lousa: no máximo ~6 palavras por item; reduza até ficar legível no celular.
 - Conteúdo jurídico: não "melhore" a tese do usuário; não tire ressalvas.
 
+## Estilo dinâmico (retenção) — `"modelo": "dinamico"` ou `"dinamico": true` em outro modelo
+
+Técnicas usadas por editores de vídeos curtos, implementadas em `editor/dinamico.py`:
+gancho nos 3 s iniciais, legenda grande de 1–3 palavras com a palavra falada destacada e
+palavras-chave coloridas (números, negativas, condições, siglas, vocabulário do perfil),
+zoom ritmado a cada corte (≤ 1,5×), "punch" + flash + whoosh nas trocas de trecho, números
+ditos em cartão animado, ícones (alerta automático em "atenção/cuidado/importante"),
+imagens da pasta `apoio` (tela dividida ou cheia; sem plano, casa nome do arquivo com
+palavra dita), barra de progresso, nome/cargo do `perfil.json` (`marca.nome`, `marca.cargo`),
+realce leve de cor, efeitos sonoros sintetizados e música opcional (`apoio/trilha.*`, abaixada sob a voz).
+
+No modelo `dinamico` (layout completo) o plano pode ter:
+```json
+"gancho": "Igreja paga IPTU?",               // fiel à fala; sem ele, usa a 1ª frase se ≤ 8 palavras
+"elementos": [
+  {"tipo": "icone", "icone": "check|x|alerta|documento|calendario|dinheiro|igreja", "frase": "F14", "palavra": "desde que"},
+  {"tipo": "imagem", "arquivo": "templo.jpg", "frase": "F03", "palavra": "templo", "modo": "dividida|cheia|janela", "duracao": 2.6},
+  {"tipo": "numero", "frase": "F09", "palavra": "116"},     // força o cartão (números de 2+ dígitos já saem sozinhos)
+  {"tipo": "zoom", "frase": "F03", "palavra": "não paga", "ate_frase": "F03"}
+],
+"efeitos_sonoros": true, "musica": false,
+"icones_automaticos": true, "imagens_automaticas": true, "gancho_automatico": true,
+"dinamico": {"legenda": {"tamanho": 96}, "ritmo": {"punch": 0.1}, "flash": false}   // ajustes desta versão
+```
+Cuidados editoriais: ícone **check** só em conclusão que inclua a condição; **x** só onde a fala
+nega; nunca um ícone que mude o sentido ("não paga" + check pode sugerir isenção total — avalie).
+Imagens só próprias/licenciadas. Em outros modelos, `"dinamico": true` aplica só zoom ritmado,
+barra, flash, realce e sons (sem mexer no layout).
+
 ## Pedidos frequentes
 
 | Pedido | O que fazer |
@@ -66,6 +95,8 @@ Execute os comandos a partir da raiz do projeto. No Windows: `editor.bat <comand
 | "Refaça só a tela dividida com letras maiores" | `editor.bat ajustar tela_dividida legenda.tamanho=64 painel.tamanho_item=74` (fica salvo para as próximas) e `renderizar --versoes tela_dividida` (gera `_v2`). |
 | "Refaça apenas a lousa com menos texto" | Edite os itens `lousa_*` do plano da lousa (menos palavras/itens) e renderize só ela. |
 | "resposta primeiro com tela dividida" | `"modelo": "tela_dividida", "narrativa": "resposta_primeiro"`. |
+| "estilo viral" / "mais dinâmico" / "com efeitos" | `"modelo": "dinamico"` com gancho fiel, ícones e imagens escolhidos pela fala. |
+| "turbine a tela dividida" | o plano da tela dividida com `"dinamico": true`. |
 | "lo-fi integral" | `"modelo": "lofi", "variante": "integral"` (toda a fala, só corte de pausas). |
 | "Exporte também o carrossel" | plano `"modelo": "carrossel"` (PNG 1080×1350 numerados). |
 

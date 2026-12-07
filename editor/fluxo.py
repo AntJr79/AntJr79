@@ -44,8 +44,13 @@ def aplicar_correcao(video: Path, de: str, para: str) -> list[str]:
     return log
 
 
+COM_ROSTO = {"fala_direta", "lofi", "caixinha", "tela_dividida", "duplicada", "miniaula", "linha_do_tempo",
+             "lousa", "audiograma"}
+
+
 def gerar(video: Path, pedidos: list[dict] | None, modo: str = "montagens_diferentes",
-          narrativa: str | None = None, verificar: bool = True) -> dict:
+          narrativa: str | None = None, verificar: bool = True, turbinar: bool = False,
+          efeitos_sonoros: bool = True, musica: bool = False) -> dict:
     """Cria um plano por formato (rascunho), renderiza só esses e verifica os MP4."""
     from .render import preparar, renderizar
     from .rascunho import planos, sugerir_modelos, classificar
@@ -60,6 +65,11 @@ def gerar(video: Path, pedidos: list[dict] | None, modo: str = "montagens_difere
                         for p in pedidos))
     criados, feitos, erros = [], [], []
     for p in planos(t, pedidos, modo, narrativa):
+        if p["modelo"] in COM_ROSTO and turbinar:
+            p["dinamico"] = True
+        if p["modelo"] == "dinamico" or p.get("dinamico"):
+            p["efeitos_sonoros"] = efeitos_sonoros
+            p["musica"] = musica
         destino = caminho_livre(prep["pasta"] / "planos" / f"{p['versao']}.json")
         p["versao"] = destino.stem
         gravar_json(destino, p)

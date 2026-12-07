@@ -69,7 +69,9 @@ def curto(texto: str, max_pal: int = 8) -> str:
     if len(palavras) > max_pal:
         partes = re.split(r",", oracao)
         palavras = partes[0].split()
-    if len(palavras) > max_pal:
+    if max_pal < len(palavras) <= max_pal + 3:
+        pass   # cortar mudaria o sentido ("ligado" sem "às finalidades"): mantém a oração inteira
+    elif len(palavras) > max_pal:
         palavras = palavras[:max_pal]
         # não termina em artigo/preposição ("ligado às")
         while len(palavras) > 2 and palavras[-1].lower().strip(",") in PALAVRAS_FRACAS:
@@ -117,7 +119,7 @@ def _agrupar(seq: list[dict], cls: list[dict]) -> list[dict]:
 def sugerir_modelos(cls: list[dict]) -> list[dict]:
     lista = [c for c in cls if "lista" in c["tipos"]]
     anos = sum(len(c["anos"]) for c in cls)
-    sug = [{"modelo": "fala_direta", "variante": None, "narrativa": "abertura_central"}]
+    sug = [{"modelo": "dinamico", "variante": None, "narrativa": "abertura_central"}]
     if len(lista) >= 2:
         sug.append({"modelo": "tela_dividida", "variante": "rosto_cima", "narrativa": "cronologica"})
     if _bloco_conclusao(cls):
@@ -157,6 +159,12 @@ def planos(transc: dict, pedidos: list[dict], modo: str, narrativa_global: str |
                 p["letreiro_inicial"] = perg["texto"]
             for c in [c for c in cls if c["id"] in concl][:2]:
                 p["elementos"].append({"tipo": "zoom", "frase": c["id"], "ate_frase": c["id"]})
+        elif mod == "dinamico":
+            if perg and len(perg["texto"].split()) <= 8:
+                p["gancho"] = perg["texto"]
+            for c in [c for c in cls if c["id"] in concl][:2]:
+                p["elementos"].append({"tipo": "zoom", "frase": c["id"], "ate_frase": c["id"]})
+            p["efeitos_sonoros"] = True
         elif mod == "caixinha":
             p["pergunta"] = perg["texto"] if perg else "Qual é o ponto central deste vídeo?"
             p["origem_pergunta"] = "fala" if perg else "editorial"

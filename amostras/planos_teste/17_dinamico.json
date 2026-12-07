@@ -1,0 +1,23 @@
+{
+  "versao": "17_dinamico",
+  "modelo": "dinamico",
+  "narrativa": "abertura_central",
+  "modo": "montagens_diferentes",
+  "nota_editorial": "Abre com a pergunta (gancho), resposta curta com ressalva logo depois, condições e passos; termina na conclusão com a condição.",
+  "trechos": [
+    {"frases": ["F01"], "papel": "pergunta"},
+    {"frases": ["F03"]},
+    {"frases": "F05-F09"},
+    {"frases": "F11-F13"},
+    {"frases": ["F14", "F15"]}
+  ],
+  "gancho": "Igreja paga IPTU?",
+  "elementos": [
+    {"tipo": "zoom", "frase": "F03", "palavra": "não paga", "ate_frase": "F03"},
+    {"tipo": "icone", "icone": "x", "frase": "F07", "palavra": "não alcança"},
+    {"tipo": "icone", "icone": "documento", "frase": "F11", "palavra": "estatuto", "duracao": 1.4},
+    {"tipo": "icone", "icone": "check", "frase": "F14", "palavra": "desde que"},
+    {"tipo": "zoom", "frase": "F14", "palavra": "desde que", "ate_frase": "F14"}
+  ],
+  "efeitos_sonoros": true
+}

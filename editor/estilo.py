@@ -86,6 +86,7 @@ def estilo_para(modelo: str, estilo_plano: dict | None = None) -> dict:
     aj = carregar_ajustes()
     e = mesclar(BASE, PADROES_MODELO.get(modelo, {}))
     e = mesclar(e, {k: perfil[k] for k in ("cores", "fontes", "marca") if k in perfil})
+    e["_vocabulario"] = list((perfil.get("transcricao") or {}).get("vocabulario") or [])
     e = mesclar(e, aj.get("geral"))
     e = mesclar(e, aj.get(modelo))
     e = mesclar(e, estilo_plano)

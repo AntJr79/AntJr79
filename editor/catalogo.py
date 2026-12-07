@@ -15,6 +15,12 @@ MODELOS = {
         "descricao": "Abre com a ideia central, plano médio, aproximação do rosto nos pontos de ênfase e letreiro inicial curto.",
         "variantes": [], "narrativa_padrao": "abertura_central",
     },
+    "dinamico": {
+        "nome": "Dinâmico (estilo viral)", "familia": "Fala direta e lo-fi", "saida": "mp4",
+        "apelidos": ["dinamico", "dinâmico", "estilo viral", "viral", "turbinado", "com efeitos"],
+        "descricao": "Gancho na abertura, legenda grande palavra a palavra com destaques, zoom ritmado a cada corte, números e ícones animados, imagens da pasta apoio em tela dividida/cheia, barra de progresso e efeitos sonoros.",
+        "variantes": [], "narrativa_padrao": "abertura_central",
+    },
     "lofi": {
         "nome": "Lo-fi", "familia": "Fala direta e lo-fi", "saida": "mp4",
         "apelidos": ["lo-fi", "lofi", "lo fi", "low fi"],

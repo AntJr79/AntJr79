@@ -292,7 +292,7 @@ def validar(plano: dict, transc: dict, pecas: list[Peca], estilo: dict) -> list[
         for k in ("texto", "titulo", "pergunta", "rotulo_data"):
             if el.get(k):
                 textos.append((el.get("tipo", "?"), el[k], el))
-    for nome in ("letreiro_inicial", "pergunta", "titulo"):
+    for nome in ("letreiro_inicial", "pergunta", "titulo", "gancho"):
         if isinstance(plano.get(nome), str):
             textos.append((nome, plano[nome], {}))
     for tipo, txt, el in textos:

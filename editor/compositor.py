@@ -115,6 +115,7 @@ class CamadaVideo(Camada):
                 d.rectangle([0, 0, w + 2 * esp - 1, h + 2 * esp - 1], outline=hex_rgba(cor), width=esp)
             self.borda = (Sprite(img), esp)
         self.ampliacao_max = 0.0
+        self.lut = None   # curva de cor opcional (pacote dinâmico)
 
     def recorte(self, t: float, W: int, H: int) -> tuple[int, int, int, int]:
         z, cx, cy = self.zoom.em(t)
@@ -137,6 +138,8 @@ class CamadaVideo(Camada):
             img = Image.fromarray(rec)
             filtro = Image.BILINEAR if cw < self.w * 1.6 else Image.BOX
             rec = np.asarray(img.resize((self.w, self.h), filtro))
+        if self.lut is not None:
+            rec = _aplicar_lut(rec, self.lut)
         X0, Y0 = max(0, self.x), max(0, self.y)
         X1, Y1 = min(tela.shape[1], self.x + self.w), min(tela.shape[0], self.y + self.h)
         sub = rec[Y0 - self.y:Y1 - self.y, X0 - self.x:X1 - self.x]
@@ -149,6 +152,14 @@ class CamadaVideo(Camada):
         if self.borda:
             sp, esp = self.borda
             sp.desenhar(tela, self.x - esp, self.y - esp)
+
+
+def _aplicar_lut(rec: np.ndarray, lut: np.ndarray) -> np.ndarray:
+    try:
+        import cv2
+        return cv2.LUT(np.ascontiguousarray(rec), lut.reshape(256, 1, 3))
+    except Exception:
+        return lut[rec, np.arange(3)]
 
 
 class CamadaSprite(Camada):
