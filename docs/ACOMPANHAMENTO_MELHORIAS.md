@@ -135,6 +135,9 @@ Se a sessão for retomada, continue a partir de **Próximo item**.
 
 ```
 python -m unittest discover -s tests      → 26 testes, OK (Linux, Python 3.13)
+python ferramentas/autoteste.py            → OK (amostra sintética, Linux): 8 MP4 verificados,
+                                             1080×1920 H.264/AAC 48 kHz, −14,2 LUFS, sincronia 0,7 ms,
+                                             0 quadros divergentes, mesmo trecho com correlação 1,0
 ```
 
 ## Próximo item
